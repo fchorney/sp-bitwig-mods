@@ -4,13 +4,13 @@
     "id": "device-expanded-view-param",
     "name": "Devices: Expanded View Parameter",
     "area": "Devices",
-    "version": "0.1.0-dev.4",
+    "version": "0.1.0-dev.5",
     "author": "SenPi",
     "description": "A native device with a parameter named EXPANDED_VIEW gets it set to On while its expanded view is open and Off when it closes, so the device's DSP can skip display work nobody sees.",
     "documentation": "readme"
   },
   "built_against": {
-    "bitwig_version": "6.1.7",
+    "bitwig_version": "6.1.4",
     "platform": "macos",
     "architecture": "universal"
   },
