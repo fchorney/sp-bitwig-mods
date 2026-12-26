@@ -6,6 +6,7 @@
 #   RELEASE=1 tools/build_mod.sh <mod-id>  also write build/releases/<mod-id>-<version>.zip
 #
 # Follows Patchbay's docs/sdk/building.md (manual route). See BUILDING.md for the variables.
+# Runs on macOS, Linux and, in Git Bash, Windows (RELEASE=1 is not supported on Windows: it needs zip).
 set -eu
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 ID=${1:?usage: tools/build_mod.sh <mod-id>}
@@ -15,8 +16,17 @@ MOD="$ROOT/$ID"
 : "${BML:?set BML to the Patchbay install folder (the one holding modkit/ and mods/)}"
 : "${BITWIG_JAR:?set BITWIG_JAR to the bitwig.jar of the build in mod.json built_against}"
 : "${LIBS_JAR:?set LIBS_JAR to the libs.jar next to it}"
-KIT="$BML/modkit"
-BUILD="$ROOT/build"
+case "$(uname -s)" in
+  MINGW*|MSYS*) WIN=1; SEP=';' ;;
+  *) WIN=0; SEP=':' ;;
+esac
+# a path as Java and Python on this system read it
+np() { if [ "$WIN" = 1 ]; then cygpath -m "$1"; else printf '%s\n' "$1"; fi; }
+MOD=$(np "$MOD")
+KIT="$(np "$BML")/modkit"
+BITWIG_JAR=$(np "$BITWIG_JAR")
+LIBS_JAR=$(np "$LIBS_JAR")
+BUILD="$(np "$ROOT")/build"
 CACHE="$BUILD/cache"
 WORK="$BUILD/work/$ID"
 OUT="$BUILD/out/$ID"
@@ -31,9 +41,9 @@ mkdir -p "$CACHE" "$WORK/classes" "$OUT"
 python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); sys.exit("classpath_mods not supported by this script" if d.get("classpath_mods") else 0)' "$MOD/build.json"
 RELEASE_LEVEL=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["release"])' "$MOD/build.json")
 
-find "$MOD/src" -name '*.java' > "$WORK/sources.txt"
+find "$MOD/src" -name '*.java' | while read -r f; do np "$f"; done > "$WORK/sources.txt"
 javac --release "$RELEASE_LEVEL" -proc:none -encoding UTF-8 -implicit:none -sourcepath "$MOD/src" \
-  -cp "$COMPILE:$LIBS_JAR:$KIT/bml-api.jar" -d "$WORK/classes" @"$WORK/sources.txt"
+  -cp "$COMPILE$SEP$LIBS_JAR$SEP$KIT/bml-api.jar" -d "$WORK/classes" @"$WORK/sources.txt"
 # non-Java files under src/ go into helper.jar unchanged
 (cd "$MOD/src" && find . -type f ! -name '*.java' -exec sh -c 'mkdir -p "$0/$(dirname "$1")" && cp "$1" "$0/$1"' "$WORK/classes" {} \;)
 
