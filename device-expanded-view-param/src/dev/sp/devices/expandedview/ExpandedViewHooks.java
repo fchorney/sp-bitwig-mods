@@ -9,6 +9,9 @@ import bml.api.This;
  * iyP is a device's contents (document class device_contents; concrete SaG). Its field is_maximized_panel_shown (id 9657) is written by iyP.ejd(boolean), which
  * runs inside a document write (it asserts write access) and only when the value changes; iyP.BNq() reads it.
  * After it runs, the device's top-level parameter EXPANDED_VIEW (if any) is set to match.
+ *
+ * The parameter is saved with the project but the field is not: a project saved with the view open loads with the field
+ * false and the parameter On [measured 2026-12-28], so the same match is made when a device finishes loading (SaG.cf_).
  */
 public final class ExpandedViewHooks {
     private ExpandedViewHooks() {}
@@ -19,6 +22,16 @@ public final class ExpandedViewHooks {
     @Hook(id = "device-expanded-view-param-set", target = com.bitwig.flt.document.core.master.device.iyP.class,
           method = "ejd(Z)V", at = At.BEFORE_RETURN)
     public static void shown(@This Object self) {
+        sync(self);
+    }
+
+    @Hook(id = "device-expanded-view-param-load", target = com.bitwig.flt.document.core.master.device.SaG.class,
+          method = "cf_()V", at = At.BEFORE_RETURN)
+    public static void loaded(@This Object self) {
+        sync(self);
+    }
+
+    private static void sync(Object self) {
         try {
             // self = the device's contents (SaG, what a native device's Oug.puu() returns); its components hold the
             // top-level parameters (as sp-mcp's params(): puu().SQN())
@@ -26,6 +39,7 @@ public final class ExpandedViewHooks {
             boolean open = g.BNq();
             for (Object c : g.SQN()) {
                 if (c instanceof bitwig.obf.bDH a && KEY.equals(a.ax_())) {
+                    if ((a.JhA() >= 0.5) == open) return;
                     // no begin/end edit (a.cfM / a.MRY): with them every open/close added an undo step "Change
                     // Expanded View" [measured 2026-12-11], and undoing it left the parameter out of step with the view
                     // The view toggle opens no undo step, so a plain write became its own step "Change Expanded View"
