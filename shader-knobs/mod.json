@@ -1,0 +1,20 @@
+{
+  "manifest_version": 2,
+  "mod": {
+    "id": "shader-knobs",
+    "name": "Devices: Shader Displays From Knobs",
+    "area": "Devices",
+    "version": "0.1.0-dev.4",
+    "author": "SenPi",
+    "description": "Draws a device's shader displays from its knobs before the first note, for shaders that name their knobs.",
+    "documentation": "readme"
+  },
+  "built_against": {
+    "bitwig_version": "6.1.4",
+    "platform": "macos",
+    "architecture": "universal"
+  },
+  "resources": {
+    "readme": { "kind": "file", "path": "README.md", "media_type": "text/markdown" }
+  }
+}

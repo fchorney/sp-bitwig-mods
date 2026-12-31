@@ -15,6 +15,7 @@ Mods for Bitwig Studio, loaded with [Patchbay](https://github.com/shaboogen-dev/
 | [Devices: Framework Device Help](framework-device-help/README.md): devices from Framework: Nitro Devices can bring their own help-view texts (`*.help.properties` next to them) | `framework-device-help` | 6.1.4 macOS | 0.1.0-dev.2 |
 | [Devices: Expanded View Parameter](device-expanded-view-param/README.md): a native device's `EXPANDED_VIEW` parameter follows whether its expanded view is open | `device-expanded-view-param` | 6.1.4 macOS | 0.1.0-dev.6 |
 | [Devices: Missing Device Placeholder](bugfix-missing-device-placeholder/README.md): a project using a device Bitwig can't find opens with a pass-through placeholder instead of crashing | `bugfix-missing-device-placeholder` | 6.1.4 macOS | 0.1.0-dev.1 |
+| [Devices: Shader Displays From Knobs](shader-knobs/README.md): a native device's shader displays draw from its knobs before the first note | `shader-knobs` | 6.1.4 macOS | 0.1.0-dev.4 |
 
 ## Install
 
